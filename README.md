@@ -117,7 +117,7 @@ tests/
   test_basic.py            # smoke tests using EchoProvider
 ```
 
-## Known limitations (be upfront about these)
+## Current Limitations
 
 - Grounding retrieval is SPARQL/keyword-based, not embedding-based — fine for
   small-to-medium ontologies, but a large ontology will need `target_class`

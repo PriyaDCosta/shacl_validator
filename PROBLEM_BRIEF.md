@@ -47,13 +47,13 @@ No existing tool is a **general-purpose, model-agnostic, installable Python pack
 
 ## References
 
-- text2shacl — github.com/citiususc/text2shacl
-- Automated Validation of Textual Constraints Against AutomationML via LLMs and SHACL — arxiv.org/pdf/2506.10678
-- xpSHACL: Explainable SHACL Validation using RAG — vldb.org/2025/Workshops/VLDB-Workshops-2025/LLM+Graph/LLMGraph-6.pdf
-- SHACL Shapes Generation from Textual Documents (Šenkýř, 2019) — link.springer.com/chapter/10.1007/978-3-030-35646-0_9
-- Converting Fire Safety Regulations to SHACL Shapes (FireBIM) — ceur-ws.org/Vol-3874/paper7.pdf
-- Schema Generation for Large Knowledge Graphs Using LLMs (ShEx) — arxiv.org/html/2506.04512
-- Leveraging Data Shapes in LLM SPARQL Generation — ceur-ws.org/Vol-4094/paper1.pdf
-- pySHACL — pypi.org/project/pyshacl
-- rml2shacl — pypi.org/project/rml2shacl
-- AllegroGraph NL→SPARQL — franz.com/agraph/support/documentation/natural-language-sparql-queries.html
+- [text2shacl](https://github.com/citiususc/text2shacl)
+- [Automated Validation of Textual Constraints Against AutomationML via LLMs and SHACL](https://arxiv.org/pdf/2506.10678)
+- [xpSHACL: Explainable SHACL Validation using RAG](https://vldb.org/2025/Workshops/VLDB-Workshops-2025/LLM+Graph/LLMGraph-6.pdf)
+- [SHACL Shapes Generation from Textual Documents (Šenkýř, 2019)](https://link.springer.com/chapter/10.1007/978-3-030-35646-0_9)
+- [Converting Fire Safety Regulations to SHACL Shapes (FireBIM)](https://ceur-ws.org/Vol-3874/paper7.pdf)
+- [Schema Generation for Large Knowledge Graphs Using LLMs (ShEx)](https://arxiv.org/html/2506.04512)
+- [Leveraging Data Shapes in LLM SPARQL Generation](https://ceur-ws.org/Vol-4094/paper1.pdf)
+- [pySHACL](https://pypi.org/project/pyshacl)
+- [rml2shacl](https://pypi.org/project/rml2shacl)
+- [AllegroGraph NL→SPARQL](https://franz.com/agraph/support/documentation/natural-language-sparql-queries.html)
