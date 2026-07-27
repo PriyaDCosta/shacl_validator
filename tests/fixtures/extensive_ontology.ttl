@@ -1,0 +1,193 @@
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix ex: <http://example.org/logistics#> .
+
+# ---------------------------------------------------------------------------
+# Classes
+# ---------------------------------------------------------------------------
+
+ex:Person a rdfs:Class ;
+    rdfs:label "Person" .
+
+ex:Employee a rdfs:Class ;
+    rdfs:subClassOf ex:Person ;
+    rdfs:label "Employee" .
+
+ex:Organization a rdfs:Class ;
+    rdfs:label "Organization" .
+
+ex:Warehouse a rdfs:Class ;
+    rdfs:label "Warehouse" .
+
+ex:Address a rdfs:Class ;
+    rdfs:label "Address" .
+
+ex:Product a rdfs:Class ;
+    rdfs:label "Product" .
+
+ex:Order a rdfs:Class ;
+    rdfs:label "Order" .
+
+ex:Shipment a rdfs:Class ;
+    rdfs:label "Shipment" .
+
+ex:Vehicle a rdfs:Class ;
+    rdfs:label "Vehicle" .
+
+# ---------------------------------------------------------------------------
+# Person / Employee properties
+# ---------------------------------------------------------------------------
+
+ex:email a rdf:Property ;
+    rdfs:domain ex:Person ;
+    rdfs:range xsd:string .
+
+ex:name a rdf:Property ;
+    rdfs:domain ex:Person ;
+    rdfs:range xsd:string .
+
+ex:age a rdf:Property ;
+    rdfs:domain ex:Person ;
+    rdfs:range xsd:integer .
+
+ex:employeeId a rdf:Property ;
+    rdfs:domain ex:Employee ;
+    rdfs:range xsd:string .
+
+ex:salary a rdf:Property ;
+    rdfs:domain ex:Employee ;
+    rdfs:range xsd:decimal .
+
+ex:worksFor a rdf:Property ;
+    rdfs:domain ex:Employee ;
+    rdfs:range ex:Organization .
+
+# ---------------------------------------------------------------------------
+# Organization / Warehouse properties
+# ---------------------------------------------------------------------------
+
+ex:orgName a rdf:Property ;
+    rdfs:domain ex:Organization ;
+    rdfs:range xsd:string .
+
+ex:taxId a rdf:Property ;
+    rdfs:domain ex:Organization ;
+    rdfs:range xsd:string .
+
+ex:operatedBy a rdf:Property ;
+    rdfs:domain ex:Warehouse ;
+    rdfs:range ex:Organization .
+
+ex:capacityUnits a rdf:Property ;
+    rdfs:domain ex:Warehouse ;
+    rdfs:range xsd:integer .
+
+# ---------------------------------------------------------------------------
+# Address properties
+# ---------------------------------------------------------------------------
+
+ex:street a rdf:Property ;
+    rdfs:domain ex:Address ;
+    rdfs:range xsd:string .
+
+ex:city a rdf:Property ;
+    rdfs:domain ex:Address ;
+    rdfs:range xsd:string .
+
+ex:postalCode a rdf:Property ;
+    rdfs:domain ex:Address ;
+    rdfs:range xsd:string .
+
+ex:country a rdf:Property ;
+    rdfs:domain ex:Address ;
+    rdfs:range xsd:string .
+
+# ---------------------------------------------------------------------------
+# Product properties
+# ---------------------------------------------------------------------------
+
+ex:sku a rdf:Property ;
+    rdfs:domain ex:Product ;
+    rdfs:range xsd:string .
+
+ex:priceUsd a rdf:Property ;
+    rdfs:domain ex:Product ;
+    rdfs:range xsd:decimal .
+
+ex:stockQuantity a rdf:Property ;
+    rdfs:domain ex:Product ;
+    rdfs:range xsd:integer .
+
+ex:storedAt a rdf:Property ;
+    rdfs:domain ex:Product ;
+    rdfs:range ex:Warehouse .
+
+# ---------------------------------------------------------------------------
+# Order properties
+# ---------------------------------------------------------------------------
+
+ex:orderDate a rdf:Property ;
+    rdfs:domain ex:Order ;
+    rdfs:range xsd:date .
+
+ex:totalAmount a rdf:Property ;
+    rdfs:domain ex:Order ;
+    rdfs:range xsd:decimal .
+
+ex:placedBy a rdf:Property ;
+    rdfs:domain ex:Order ;
+    rdfs:range ex:Person .
+
+ex:containsProduct a rdf:Property ;
+    rdfs:domain ex:Order ;
+    rdfs:range ex:Product .
+
+ex:orderStatus a rdf:Property ;
+    rdfs:domain ex:Order ;
+    rdfs:range xsd:string .
+
+# ---------------------------------------------------------------------------
+# Shipment properties
+# ---------------------------------------------------------------------------
+
+ex:weightKg a rdf:Property ;
+    rdfs:domain ex:Shipment ;
+    rdfs:range xsd:decimal .
+
+ex:trackingNumber a rdf:Property ;
+    rdfs:domain ex:Shipment ;
+    rdfs:range xsd:string .
+
+ex:shipmentStatus a rdf:Property ;
+    rdfs:domain ex:Shipment ;
+    rdfs:range xsd:string .
+
+ex:destinationAddress a rdf:Property ;
+    rdfs:domain ex:Shipment ;
+    rdfs:range ex:Address .
+
+ex:fulfillsOrder a rdf:Property ;
+    rdfs:domain ex:Shipment ;
+    rdfs:range ex:Order .
+
+ex:carriedBy a rdf:Property ;
+    rdfs:domain ex:Shipment ;
+    rdfs:range ex:Vehicle .
+
+# ---------------------------------------------------------------------------
+# Vehicle properties
+# ---------------------------------------------------------------------------
+
+ex:licensePlate a rdf:Property ;
+    rdfs:domain ex:Vehicle ;
+    rdfs:range xsd:string .
+
+ex:capacityKg a rdf:Property ;
+    rdfs:domain ex:Vehicle ;
+    rdfs:range xsd:decimal .
+
+ex:assignedDriver a rdf:Property ;
+    rdfs:domain ex:Vehicle ;
+    rdfs:range ex:Employee .

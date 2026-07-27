@@ -1,0 +1,221 @@
+@prefix ex: <http://example.org/logistics#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+# ---------------------------------------------------------------------------
+# Organizations
+# ---------------------------------------------------------------------------
+
+ex:orgAcme a ex:Organization ;
+    ex:orgName "Acme Logistics" ;
+    ex:taxId "TAX-ACME-001" .
+
+ex:orgGlobex a ex:Organization ;
+    ex:orgName "Globex Freight" ;
+    ex:taxId "TAX-GLOBEX-002" .
+
+# ---------------------------------------------------------------------------
+# Warehouses
+# ---------------------------------------------------------------------------
+
+ex:warehouseEast a ex:Warehouse ;
+    ex:operatedBy ex:orgAcme ;
+    ex:capacityUnits 5000 .
+
+# invalid: negative capacity
+ex:warehouseWest a ex:Warehouse ;
+    ex:operatedBy ex:orgGlobex ;
+    ex:capacityUnits -200 .
+
+# ---------------------------------------------------------------------------
+# Addresses
+# ---------------------------------------------------------------------------
+
+ex:addr1 a ex:Address ;
+    ex:street "1 Market St" ;
+    ex:city "Philadelphia" ;
+    ex:postalCode "19103" ;
+    ex:country "USA" .
+
+# invalid: missing postalCode
+ex:addr2 a ex:Address ;
+    ex:street "500 Boylston St" ;
+    ex:city "Boston" ;
+    ex:country "USA" .
+
+ex:addr3 a ex:Address ;
+    ex:street "10 Downing St" ;
+    ex:city "London" ;
+    ex:postalCode "SW1A 2AA" ;
+    ex:country "UK" .
+
+# ---------------------------------------------------------------------------
+# Employees (subclass of Person)
+# ---------------------------------------------------------------------------
+
+ex:emp1 a ex:Employee ;
+    ex:name "Alice Chen" ;
+    ex:email "alice.chen@acme.example" ;
+    ex:age 34 ;
+    ex:employeeId "E001" ;
+    ex:salary "75000.00"^^xsd:decimal ;
+    ex:worksFor ex:orgAcme .
+
+# invalid: missing email
+ex:emp2 a ex:Employee ;
+    ex:name "Bob Reyes" ;
+    ex:age 41 ;
+    ex:employeeId "E002" ;
+    ex:salary "68000.00"^^xsd:decimal ;
+    ex:worksFor ex:orgAcme .
+
+ex:emp3 a ex:Employee ;
+    ex:name "Carla Diaz" ;
+    ex:email "carla.diaz@globex.example" ;
+    ex:age 29 ;
+    ex:employeeId "E003" ;
+    ex:salary "71000.00"^^xsd:decimal ;
+    ex:worksFor ex:orgGlobex .
+
+# invalid: negative salary
+ex:emp4 a ex:Employee ;
+    ex:name "Dev Patel" ;
+    ex:email "dev.patel@acme.example" ;
+    ex:age 38 ;
+    ex:employeeId "E004" ;
+    ex:salary "-1000.00"^^xsd:decimal ;
+    ex:worksFor ex:orgAcme .
+
+# ---------------------------------------------------------------------------
+# Persons (customers, not employees)
+# ---------------------------------------------------------------------------
+
+ex:person1 a ex:Person ;
+    ex:name "Maria Gonzalez" ;
+    ex:email "maria.g@example.com" ;
+    ex:age 45 .
+
+# invalid: two email addresses (cardinality)
+ex:person2 a ex:Person ;
+    ex:name "James Wu" ;
+    ex:email "james.wu@example.com" , "j.wu@work.example" ;
+    ex:age 52 .
+
+# invalid: missing email entirely
+ex:person3 a ex:Person ;
+    ex:name "Sofia Rossi" ;
+    ex:age 27 .
+
+# ---------------------------------------------------------------------------
+# Products
+# ---------------------------------------------------------------------------
+
+ex:prodA a ex:Product ;
+    ex:sku "SKU-A100" ;
+    ex:priceUsd "19.99"^^xsd:decimal ;
+    ex:stockQuantity 100 ;
+    ex:storedAt ex:warehouseEast .
+
+# invalid: negative price
+ex:prodB a ex:Product ;
+    ex:sku "SKU-B200" ;
+    ex:priceUsd "-5.00"^^xsd:decimal ;
+    ex:stockQuantity 40 ;
+    ex:storedAt ex:warehouseEast .
+
+# invalid: negative stock quantity
+ex:prodC a ex:Product ;
+    ex:sku "SKU-C300" ;
+    ex:priceUsd "9.50"^^xsd:decimal ;
+    ex:stockQuantity -10 ;
+    ex:storedAt ex:warehouseWest .
+
+ex:prodD a ex:Product ;
+    ex:sku "SKU-D400" ;
+    ex:priceUsd "142.00"^^xsd:decimal ;
+    ex:stockQuantity 12 ;
+    ex:storedAt ex:warehouseWest .
+
+# ---------------------------------------------------------------------------
+# Orders
+# ---------------------------------------------------------------------------
+
+ex:order1 a ex:Order ;
+    ex:orderDate "2026-06-01"^^xsd:date ;
+    ex:totalAmount "39.98"^^xsd:decimal ;
+    ex:placedBy ex:person1 ;
+    ex:containsProduct ex:prodA ;
+    ex:orderStatus "shipped" .
+
+# invalid: negative total amount
+ex:order2 a ex:Order ;
+    ex:orderDate "2026-06-03"^^xsd:date ;
+    ex:totalAmount "-15.00"^^xsd:decimal ;
+    ex:placedBy ex:person2 ;
+    ex:containsProduct ex:prodB ;
+    ex:orderStatus "pending" .
+
+# invalid: missing placedBy
+ex:order3 a ex:Order ;
+    ex:orderDate "2026-06-05"^^xsd:date ;
+    ex:totalAmount "142.00"^^xsd:decimal ;
+    ex:containsProduct ex:prodD ;
+    ex:orderStatus "pending" .
+
+ex:order4 a ex:Order ;
+    ex:orderDate "2026-06-07"^^xsd:date ;
+    ex:totalAmount "9.50"^^xsd:decimal ;
+    ex:placedBy ex:person1 ;
+    ex:containsProduct ex:prodC ;
+    ex:orderStatus "cancelled" .
+
+# ---------------------------------------------------------------------------
+# Vehicles
+# ---------------------------------------------------------------------------
+
+ex:vehicle1 a ex:Vehicle ;
+    ex:licensePlate "PA-1234" ;
+    ex:capacityKg "1000.0"^^xsd:decimal ;
+    ex:assignedDriver ex:emp3 .
+
+# invalid: negative capacity
+ex:vehicle2 a ex:Vehicle ;
+    ex:licensePlate "MA-5678" ;
+    ex:capacityKg "-50.0"^^xsd:decimal ;
+    ex:assignedDriver ex:emp1 .
+
+# ---------------------------------------------------------------------------
+# Shipments
+# ---------------------------------------------------------------------------
+
+ex:shipment1 a ex:Shipment ;
+    ex:weightKg "12.5"^^xsd:decimal ;
+    ex:trackingNumber "TRK-0001" ;
+    ex:shipmentStatus "in_transit" ;
+    ex:destinationAddress ex:addr1 ;
+    ex:fulfillsOrder ex:order1 ;
+    ex:carriedBy ex:vehicle1 .
+
+# invalid: negative weight
+ex:shipment2 a ex:Shipment ;
+    ex:weightKg "-3.0"^^xsd:decimal ;
+    ex:trackingNumber "TRK-0002" ;
+    ex:shipmentStatus "in_transit" ;
+    ex:destinationAddress ex:addr2 ;
+    ex:fulfillsOrder ex:order2 ;
+    ex:carriedBy ex:vehicle2 .
+
+# invalid: missing weightKg entirely
+ex:shipment3 a ex:Shipment ;
+    ex:trackingNumber "TRK-0003" ;
+    ex:shipmentStatus "pending" ;
+    ex:destinationAddress ex:addr3 ;
+    ex:fulfillsOrder ex:order3 ;
+    ex:carriedBy ex:vehicle1 .
+
+ex:shipment4 a ex:Shipment ;
+    ex:weightKg "4.25"^^xsd:decimal ;
+    ex:trackingNumber "TRK-0004" ;
+    ex:shipmentStatus "delivered" ;
+    ex:destinationAddress ex:addr1 ;
+    ex:fulfillsOrder ex:order4 ;
+    ex:carriedBy ex:vehicle1 .

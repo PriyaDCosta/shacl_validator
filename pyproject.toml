@@ -1,9 +1,19 @@
 [project]
 name = "shacl-nl"
-version = "0.1.0"
+version = "0.2.0"
 description = "Generate and validate SHACL shapes for RDF knowledge graphs from natural language, with an MCP server front-end."
 readme = "README.md"
 requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Priya DCosta" }]
+classifiers = [
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Typing :: Typed",
+]
 dependencies = [
     "rdflib>=7.0.0",
     "pyshacl>=0.26.0",
@@ -15,7 +25,8 @@ dependencies = [
 [project.optional-dependencies]
 anthropic = ["anthropic>=0.40.0"]
 openai = ["openai>=1.50.0"]
-dev = ["pytest>=8.0.0"]
+dev = ["pytest>=8.0.0", "ruff>=0.6.0"]
+notebook = ["jupyter>=1.0.0"]
 
 [project.scripts]
 shacl-nl = "shacl_nl.cli:app"
@@ -26,3 +37,19 @@ build-backend = "setuptools.build_meta"
 
 [tool.setuptools.packages.find]
 include = ["shacl_nl*"]
+
+[tool.setuptools.package-data]
+shacl_nl = ["py.typed"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+extend-exclude = ["tests/test_shacl_nl.ipynb"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+ignore = ["B008"]  # typer's `typer.Option(...)`/`typer.Argument(...)` call-in-default is the documented pattern
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["E501"]  # descriptive assert messages run long; not shipped code
+"shacl_nl/cli.py" = ["E501"]  # one typer.Option(...) per line, with its --help text, is the readable layout here

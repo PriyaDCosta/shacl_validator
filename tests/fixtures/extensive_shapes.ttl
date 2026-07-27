@@ -1,0 +1,95 @@
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix ex: <http://example.org/logistics#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+ex:PersonEmailShape
+    a sh:NodeShape ;
+    sh:targetClass ex:Person ;
+    sh:property [
+        sh:path ex:email ;
+        sh:datatype xsd:string ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+    ] .
+
+ex:EmployeeSalaryShape
+    a sh:NodeShape ;
+    sh:targetClass ex:Employee ;
+    sh:property [
+        sh:path ex:salary ;
+        sh:datatype xsd:decimal ;
+        sh:minExclusive 0 ;
+        sh:minCount 1 ;
+    ] .
+
+ex:ProductPriceShape
+    a sh:NodeShape ;
+    sh:targetClass ex:Product ;
+    sh:property [
+        sh:path ex:priceUsd ;
+        sh:datatype xsd:decimal ;
+        sh:minExclusive 0 ;
+    ] .
+
+ex:ProductStockShape
+    a sh:NodeShape ;
+    sh:targetClass ex:Product ;
+    sh:property [
+        sh:path ex:stockQuantity ;
+        sh:datatype xsd:integer ;
+        sh:minInclusive 0 ;
+    ] .
+
+ex:OrderAmountShape
+    a sh:NodeShape ;
+    sh:targetClass ex:Order ;
+    sh:property [
+        sh:path ex:totalAmount ;
+        sh:datatype xsd:decimal ;
+        sh:minExclusive 0 ;
+    ] .
+
+ex:OrderPlacedByShape
+    a sh:NodeShape ;
+    sh:targetClass ex:Order ;
+    sh:property [
+        sh:path ex:placedBy ;
+        sh:minCount 1 ;
+    ] .
+
+ex:ShipmentWeightShape
+    a sh:NodeShape ;
+    sh:targetClass ex:Shipment ;
+    sh:property [
+        sh:path ex:weightKg ;
+        sh:datatype xsd:decimal ;
+        sh:minExclusive 0 ;
+        sh:minCount 1 ;
+    ] .
+
+ex:VehicleCapacityShape
+    a sh:NodeShape ;
+    sh:targetClass ex:Vehicle ;
+    sh:property [
+        sh:path ex:capacityKg ;
+        sh:datatype xsd:decimal ;
+        sh:minExclusive 0 ;
+    ] .
+
+ex:WarehouseCapacityShape
+    a sh:NodeShape ;
+    sh:targetClass ex:Warehouse ;
+    sh:property [
+        sh:path ex:capacityUnits ;
+        sh:datatype xsd:integer ;
+        sh:minInclusive 0 ;
+    ] .
+
+ex:AddressPostalCodeShape
+    a sh:NodeShape ;
+    sh:targetClass ex:Address ;
+    sh:property [
+        sh:path ex:postalCode ;
+        sh:datatype xsd:string ;
+        sh:minCount 1 ;
+    ] .
