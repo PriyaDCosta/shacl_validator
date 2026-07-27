@@ -1,59 +1,133 @@
-# Natural-Language-to-SHACL Generation for RDF Knowledge Graphs
-### Problem Brief
+# shacl-nl
 
-## The problem
+Generate and validate SHACL shapes for RDF knowledge graphs from natural language.
+Model-agnostic (Anthropic, OpenAI, or your own provider), with a closed
+validation feedback loop and a built-in MCP server so agents can call it directly.
 
-Organizations that maintain RDF knowledge graphs increasingly rely on **SHACL** (Shapes Constraint Language), the W3C standard for validating graph structure and content. Writing SHACL by hand, however, requires a rare combination of skills: fluency in SHACL/Turtle syntax, deep familiarity with the target ontology's classes and property structure, and the ability to translate informally stated business rules ("every shipment must have a positive weight," "a Person must have exactly one primary email") into formal constraint syntax.
+See `PROBLEM_BRIEF.md` for the research context and a breakdown of why existing
+tools don't cover this use case.
 
-This creates a structural bottleneck. The people who understand the domain rules — data stewards, analysts, compliance owners — are rarely SHACL-fluent. The people who are SHACL-fluent are rarely the domain authority. The result, in practice, is that shape authoring becomes a slow, engineer-mediated translation step rather than something a domain owner can do directly.
+## Why this isn't just a prompt wrapper
 
-## Why this is a live research area, not a solved problem
+1. **Grounded, not blind.** Before generating, `shacl_nl.grounding` retrieves
+   the actual classes/properties/ranges from your ontology (via SPARQL) and
+   feeds that into the prompt. The LLM is instructed to only use terms that
+   exist in your schema.
+2. **Closed validation loop.** Every generated shape is parsed with `rdflib`.
+   Parse failures are fed back to the model automatically (bounded retries)
+   instead of surfacing broken Turtle to you.
+3. **Model-agnostic.** `shacl_nl.llm.LLMProvider` is a small interface;
+   swap Anthropic/OpenAI/your own model via one factory call.
+4. **MCP-native.** `generate_shacl_shape` and `validate_graph` are exposed as
+   MCP tools out of the box — any MCP client (Claude Desktop, Claude Code,
+   your own agent) can call them directly.
 
-Recent work confirms both the appeal and the difficulty of closing this gap with LLMs:
+## Install
 
-- A 2025 study on validating AutomationML models used few-shot LLM prompting to generate SHACL shapes from textual engineering constraints, treating this as a necessary step precisely because such constraints are "typically not available as SHACL shapes, but rather defined in natural language."
-- Earlier work (Šenkýř, EOMAS 2019) attempted the same translation using grammar- and pattern-based NLP rather than LLMs, mapping textual documents to SHACL shape candidates — predating the current generation of language models and correspondingly brittle to phrasing variation.
-- A 2025 pipeline for fire-safety compliance (FireBIM) combined ontology engineering with spaCy-based dependency parsing to convert regulatory text into SHACL, explicitly motivated by the observation that "manual SHACL shape generation is... time-consuming and error-prone."
-- A 2025 benchmark study generating schemas in ShEx (SHACL's sibling shape language) from knowledge graph structure using LLMs found that structured generation of syntactically rich formalisms remains a genuine open challenge for current models, not a solved capability.
-- Separately, `xpSHACL` uses retrieval-augmented LLMs to explain *why* a SHACL validation failed in natural language — the inverse of shape generation, but evidence that the broader "SHACL ⇄ natural language" bridge is an active research thread.
+```bash
+pip install -e ".[anthropic]"   # or .[openai], or both
+```
 
-The pattern across this literature: every serious attempt is either a narrow domain prototype, evaluated against a single hand-built ontology, or addresses an adjacent problem (explanation, structural generation from OWL, mapping-file conversion) rather than general-purpose, ad hoc natural-language shape authoring.
+## Quickstart (CLI)
 
-## Landscape of existing tools, and their limits
+```bash
+export ANTHROPIC_API_KEY=sk-...
 
-| Tool | What it actually does | Why it doesn't solve this problem |
-|---|---|---|
-| **text2shacl** (citiususc) | LangGraph multi-agent pipeline; generates SHACL from an ontology plus long-form technical documentation via RAG | Built and evaluated only against one domain (EU railway/ERA ontology); takes technical *documents* as input, not ad hoc conversational constraints; requires standing up a RAG index + multi-agent LLM infra; not published as an installable package |
-| **AutomationML + SHACL LLM pipeline** | Few-shot prompting to generate SHACL from engineering-standard text | Research prototype tied to one ontology; no closed-loop validation; no released package |
-| **Šenkýř (EOMAS 2019)** | Grammar/pattern-based NLP mapping of text to SHACL | Pre-LLM, rule-based, brittle to phrasing; no runnable public tool |
-| **FireBIM regulation pipeline** | spaCy dependency parsing + templates, regulation text → SHACL | Domain-locked to fire safety/BIM; template-based, not free-form NL; not general-purpose |
-| **LLM-based ShEx schema generation** | Generates ShEx (not SHACL) schemas from KG structure | Different target language; benchmark-stage research, not a shipped tool; authors note structured generation is still unreliable |
-| **xpSHACL** | RAG + LLM explanation of *validation violations* | Solves the inverse problem — explaining failures, not authoring shapes |
-| **Astrea** (used as a baseline inside text2shacl) | Deterministic SHACL generation from OWL restriction structure | Purely structural, not natural-language driven at all — can't take an English sentence as input |
-| **pySHACL** | Production-grade Python SHACL *validator* built on rdflib | Only the "run" half of the workflow — executes shapes against data, doesn't create them |
-| **rml2shacl** | Converts RML mapping files to SHACL | Requires you to already have RML mappings, a different formalism entirely |
-| **AllegroGraph NL→SPARQL** | Uses SHACL shape descriptions to help generate SPARQL *queries* from NL | Solves NL→query generation, not NL→shape authoring; proprietary, tied to one triplestore |
+shacl-nl generate \
+    "every Shipment must have a positive weight" \
+    --ontology tests/fixtures/sample_ontology.ttl \
+    --target-class http://example.org/ns#Shipment \
+    --output shipment_weight.ttl
 
-## The gap
+shacl-nl validate \
+    --shapes shipment_weight.ttl \
+    --data tests/fixtures/sample_data.ttl
+```
 
-No existing tool is a **general-purpose, model-agnostic, installable Python package** that takes an arbitrary natural-language constraint plus an arbitrary ontology, grounds generation in the real schema to avoid hallucinated predicates, closes the loop with actual SHACL validation, and exposes itself as a callable tool for agentic workflows (MCP). That is the gap this project fills.
+## Quickstart (Python)
 
-## Proposed approach
+```python
+from rdflib import Graph
+from shacl_nl import generate_shape, run_validation, get_llm_provider
+from shacl_nl.grounding import extract_ontology_context
 
-1. **Ground before generating** — retrieve the relevant classes/properties/ranges from the target ontology via SPARQL before prompting the LLM, rather than generating blind.
-2. **Closed-loop validation** — syntactically parse every generated shape (rdflib) and semantically dry-run it with pySHACL against a data sample; feed errors back to the LLM for automatic retry.
-3. **Model-agnostic** — a pluggable LLM provider interface so the tool isn't locked to one vendor.
-4. **MCP-native** — expose `generate_shacl_shape` and `validate_graph` as MCP tools so any MCP-compatible agent (including Claude) can call them directly as part of a larger workflow.
+graph = Graph()
+graph.parse("tests/fixtures/sample_ontology.ttl")
 
-## References
+context = extract_ontology_context(graph, target_class="http://example.org/ns#Shipment")
+llm = get_llm_provider("anthropic")  # or "openai"
 
-- text2shacl — github.com/citiususc/text2shacl
-- Automated Validation of Textual Constraints Against AutomationML via LLMs and SHACL — arxiv.org/pdf/2506.10678
-- xpSHACL: Explainable SHACL Validation using RAG — vldb.org/2025/Workshops/VLDB-Workshops-2025/LLM+Graph/LLMGraph-6.pdf
-- SHACL Shapes Generation from Textual Documents (Šenkýř, 2019) — link.springer.com/chapter/10.1007/978-3-030-35646-0_9
-- Converting Fire Safety Regulations to SHACL Shapes (FireBIM) — ceur-ws.org/Vol-3874/paper7.pdf
-- Schema Generation for Large Knowledge Graphs Using LLMs (ShEx) — arxiv.org/html/2506.04512
-- Leveraging Data Shapes in LLM SPARQL Generation — ceur-ws.org/Vol-4094/paper1.pdf
-- pySHACL — pypi.org/project/pyshacl
-- rml2shacl — pypi.org/project/rml2shacl
-- AllegroGraph NL→SPARQL — franz.com/agraph/support/documentation/natural-language-sparql-queries.html
+ttl, parsed = generate_shape("every Shipment must have a positive weight", context, llm)
+print(ttl)
+
+result = run_validation(shapes=parsed, data="tests/fixtures/sample_data.ttl")
+print(result["conforms"], result["results_text"])
+```
+
+## Run as an MCP server
+
+```bash
+shacl-nl serve-mcp
+# or: python -m shacl_nl.mcp_server
+```
+
+Point your MCP client at this command over stdio. Example Claude Desktop config entry:
+
+```json
+{
+  "mcpServers": {
+    "shacl-nl": {
+      "command": "shacl-nl",
+      "args": ["serve-mcp"],
+      "env": { "ANTHROPIC_API_KEY": "sk-...", "SHACL_NL_PROVIDER": "anthropic" }
+    }
+  }
+}
+```
+
+This exposes two tools to the connected agent:
+
+- `generate_shacl_shape(constraint, ontology_path, target_class=None, ...)` -> Turtle string
+- `validate_graph(shapes_path, data_path, inference="none")` -> conformance report dict
+
+## Testing without an API key
+
+`shacl_nl.llm.EchoProvider` returns a fixed or callback-generated response with
+no network calls, so you can exercise the full grounding -> generate -> validate
+pipeline offline. See `tests/test_basic.py` for examples, including a test that
+verifies the retry-on-parse-error loop.
+
+```bash
+pip install -e ".[dev]"
+pytest tests/
+```
+
+## Package layout
+
+```
+shacl_nl/
+  llm.py          # pluggable LLM provider interface (Anthropic, OpenAI, Echo)
+  grounding.py     # SPARQL-based ontology context retrieval
+  generate.py       # NL -> SHACL generation with parse-error retry loop
+  validate.py        # pySHACL wrapper
+  cli.py               # typer CLI (generate / validate / serve-mcp)
+  mcp_server.py         # FastMCP server exposing the two tools
+tests/
+  fixtures/               # sample ontology + data for offline testing
+  test_basic.py            # smoke tests using EchoProvider
+```
+
+## Known limitations (be upfront about these)
+
+- Grounding retrieval is SPARQL/keyword-based, not embedding-based — fine for
+  small-to-medium ontologies, but a large ontology will need `target_class`
+  scoping or an upgrade to vector retrieval to keep prompts small and precise.
+- The generation loop retries on **syntax** errors (unparseable Turtle) but
+  does not yet retry on **semantic** mismatches (e.g. a shape that parses
+  fine but doesn't actually express the intended constraint) — validating
+  that requires either a human check or a second LLM pass comparing intent
+  to the shape's effect on sample data. Good next milestone.
+- No embeddings-based few-shot example retrieval yet — the prompt currently
+  ships with one static example. Swapping in a small library of example
+  constraint/shape pairs, retrieved by similarity, would likely improve
+  accuracy on less common constraint patterns.

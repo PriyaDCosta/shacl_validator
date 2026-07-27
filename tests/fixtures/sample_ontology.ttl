@@ -1,0 +1,23 @@
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix ex: <http://example.org/ns#> .
+
+ex:Person a rdfs:Class .
+ex:Shipment a rdfs:Class .
+
+ex:email a rdf:Property ;
+    rdfs:domain ex:Person ;
+    rdfs:range xsd:string .
+
+ex:name a rdf:Property ;
+    rdfs:domain ex:Person ;
+    rdfs:range xsd:string .
+
+ex:weightKg a rdf:Property ;
+    rdfs:domain ex:Shipment ;
+    rdfs:range xsd:decimal .
+
+ex:destination a rdf:Property ;
+    rdfs:domain ex:Shipment ;
+    rdfs:range xsd:string .

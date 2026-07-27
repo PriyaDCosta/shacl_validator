@@ -1,0 +1,10 @@
+@prefix ex: <http://example.org/ns#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+ex:shipment1 a ex:Shipment ;
+    ex:weightKg "12.5"^^xsd:decimal ;
+    ex:destination "Philadelphia" .
+
+ex:shipment2 a ex:Shipment ;
+    ex:weightKg "-3.0"^^xsd:decimal ;
+    ex:destination "Boston" .

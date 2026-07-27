@@ -1,0 +1,28 @@
+[project]
+name = "shacl-nl"
+version = "0.1.0"
+description = "Generate and validate SHACL shapes for RDF knowledge graphs from natural language, with an MCP server front-end."
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "rdflib>=7.0.0",
+    "pyshacl>=0.26.0",
+    "typer>=0.12.0",
+    "pydantic>=2.6.0",
+    "mcp>=1.2.0",
+]
+
+[project.optional-dependencies]
+anthropic = ["anthropic>=0.40.0"]
+openai = ["openai>=1.50.0"]
+dev = ["pytest>=8.0.0"]
+
+[project.scripts]
+shacl-nl = "shacl_nl.cli:app"
+
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["shacl_nl*"]
